@@ -9,3 +9,12 @@ VALUES
 (4, 3, 3);
 
 SELECT * FROM krs;
+
+SELECT
+    m.nama AS nama_mahasiswa,
+    mk.nama AS nama_matkul,
+    mk.sks
+FROM krs kr
+JOIN mahasiswa m ON m.id = kr.mahasiswa_id
+JOIN matkul mk ON mk.id = kr.matkul_id
+WHERE kr.semester = 3;
