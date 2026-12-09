@@ -32,6 +32,7 @@ def daftar(sks: int | None = None, batas: int = 9):
     return hasil[:batas]
 
 
+# Bagian 2 Nomor 2: GET /matkul/{kode}
 @app.get("/matkul/{kode}")
 def detail(kode: str):
     for m in DATA:
@@ -44,16 +45,19 @@ def detail(kode: str):
     )
 
 
+# Bagian 3 Nomor 1: Model input
 class MatkulIn(BaseModel):
     kode: str = Field(pattern=r"^IF\d{2}-\d{5}$")
     nama: str = Field(min_length=3)
     sks: int = Field(ge=1, le=6)
 
 
+# Bagian 3 Nomor 1: Model output
 class MatkulOut(MatkulIn):
     id: int
 
 
+# Bagian 3 Nomor 2: POST /matkul
 @app.post("/matkul", response_model=MatkulOut, status_code=201)
 def tambah(matkul: MatkulIn):
     for m in DATA:
@@ -71,17 +75,12 @@ def tambah(matkul: MatkulIn):
     DATA.append(baru)
     return baru
 
+
+# Bagian 3 Nomor 4: PUT /matkul/{kode}
 @app.put("/matkul/{kode}")
 def ubah(kode: str, matkul: MatkulIn):
     for i, m in enumerate(DATA):
         if m["kode"] == kode:
-            for data in DATA:
-                if data["kode"] == matkul.kode and data["kode"] != kode:
-                    raise HTTPException(
-                        status_code=409,
-                        detail="Kode mata kuliah sudah ada"
-                    )
-
             DATA[i] = matkul.model_dump()
             return DATA[i]
 
@@ -90,6 +89,8 @@ def ubah(kode: str, matkul: MatkulIn):
         detail="Mata kuliah tidak ditemukan"
     )
 
+
+# DELETE /matkul/{kode}
 @app.delete("/matkul/{kode}", status_code=204)
 def hapus(kode: str):
     for i, m in enumerate(DATA):
