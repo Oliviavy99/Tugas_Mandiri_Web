@@ -18,3 +18,15 @@ DATA: list[dict] = [
     {"kode": "IF25-21012", "nama": "Basis Data", "sks": 3},
     {"kode": "IF25-21099", "nama": "Kerja Praktik", "sks": 2},
 ]
+
+
+@app.get("/")
+def beranda():
+    return {"pesan": "API KRS berjalan"}
+
+
+# TODO 1: GET /matkul dengan query sks dan batas
+@app.get("/matkul")
+def daftar(sks: int | None = None, batas: int = 9):
+    hasil = [m for m in DATA if sks is None or m["sks"] == sks]
+    return hasil[:batas]
