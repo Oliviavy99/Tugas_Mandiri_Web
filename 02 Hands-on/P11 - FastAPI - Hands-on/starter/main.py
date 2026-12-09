@@ -25,14 +25,14 @@ def beranda():
     return {"pesan": "API KRS berjalan"}
 
 
-# TODO 1: GET /matkul dengan query sks dan batas
+# Nomor 1: GET /matkul
 @app.get("/matkul")
 def daftar(sks: int | None = None, batas: int = 9):
     hasil = [m for m in DATA if sks is None or m["sks"] == sks]
     return hasil[:batas]
 
 
-# TODO 2: GET /matkul/{kode}
+# Nomor 2: GET /matkul/{kode}
 @app.get("/matkul/{kode}")
 def detail(kode: str):
     for m in DATA:
@@ -43,3 +43,27 @@ def detail(kode: str):
         status_code=404,
         detail="Mata kuliah tidak ditemukan"
     )
+
+
+# Nomor 3: Model MatkulIn
+class MatkulIn(BaseModel):
+    kode: str = Field(pattern=r"^IF\d{2}-\d{5}$")
+    nama: str = Field(min_length=3)
+    sks: int = Field(ge=1, le=6)
+
+
+# Nomor 3: POST /matkul
+@app.post("/matkul", status_code=201)
+def tambah(matkul: MatkulIn):
+    for m in DATA:
+        if m["kode"] == matkul.kode:
+            raise HTTPException(
+                status_code=409,
+                detail="Kode mata kuliah sudah ada"
+            )
+
+    data_baru = matkul.model_dump()
+    DATA.append(data_baru)
+
+    return data_baru
+
