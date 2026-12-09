@@ -30,3 +30,16 @@ def beranda():
 def daftar(sks: int | None = None, batas: int = 9):
     hasil = [m for m in DATA if sks is None or m["sks"] == sks]
     return hasil[:batas]
+
+
+# TODO 2: GET /matkul/{kode}
+@app.get("/matkul/{kode}")
+def detail(kode: str):
+    for m in DATA:
+        if m["kode"] == kode:
+            return m
+
+    raise HTTPException(
+        status_code=404,
+        detail="Mata kuliah tidak ditemukan"
+    )
