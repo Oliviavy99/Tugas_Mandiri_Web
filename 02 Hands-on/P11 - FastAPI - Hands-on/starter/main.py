@@ -25,14 +25,14 @@ def beranda():
     return {"pesan": "API KRS berjalan"}
 
 
-# Nomor 1: GET /matkul
+# Nomor 1 Bagian 2
 @app.get("/matkul")
 def daftar(sks: int | None = None, batas: int = 9):
     hasil = [m for m in DATA if sks is None or m["sks"] == sks]
     return hasil[:batas]
 
 
-# Nomor 2: GET /matkul/{kode}
+# Nomor 2 Bagian 2
 @app.get("/matkul/{kode}")
 def detail(kode: str):
     for m in DATA:
@@ -45,14 +45,19 @@ def detail(kode: str):
     )
 
 
-# Model untuk Nomor 3 dan 4
+# Nomor 1 Bagian 3: Model input
 class MatkulIn(BaseModel):
     kode: str = Field(pattern=r"^IF\d{2}-\d{5}$")
     nama: str = Field(min_length=3)
     sks: int = Field(ge=1, le=6)
 
 
-# Nomor 3: POST /matkul
+# Nomor 1 Bagian 3: Model output
+class MatkulOut(MatkulIn):
+    id: int
+
+
+# Nomor 3 Bagian 2
 @app.post("/matkul", status_code=201)
 def tambah(matkul: MatkulIn):
     for m in DATA:
@@ -68,7 +73,7 @@ def tambah(matkul: MatkulIn):
     return data_baru
 
 
-# Nomor 4: PUT /matkul/{kode}
+# Nomor 4 Bagian 2
 @app.put("/matkul/{kode}")
 def ubah(kode: str, matkul: MatkulIn):
     for i, m in enumerate(DATA):
@@ -89,7 +94,6 @@ def ubah(kode: str, matkul: MatkulIn):
     )
 
 
-# Nomor 4: DELETE /matkul/{kode}
 @app.delete("/matkul/{kode}", status_code=204)
 def hapus(kode: str):
     for i, m in enumerate(DATA):
